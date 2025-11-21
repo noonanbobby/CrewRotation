@@ -1,0 +1,17 @@
+kind: TaskDialog
+response:
+  mode: Generated
+
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: FileInput
+    name: FileInput
+    shouldPromptUser: true
+
+modelDisplayName: CrewRotationPrompt
+modelDescription: CrewRotationPrompt
+action:
+  kind: InvokeAIBuilderModelTaskAction
+  aIModelId: 0054c691-aa62-48c7-a571-89b91150fe47
+
+outputMode: All

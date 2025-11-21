@@ -1,0 +1,11 @@
+<botcomponent schemaname="cr9b6_mapsTest.gpt.default">
+  <componenttype>15</componenttype>
+  <description>Analyzes crew rotation files to identify critical gaps, match leavers with joiners, and provide staffing recommendations across your maritime fleet.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>MAPS Crew Rotation Agent</name>
+  <parentbotid>
+    <schemaname>cr9b6_mapsTest</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

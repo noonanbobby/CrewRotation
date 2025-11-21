@@ -1,0 +1,101 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - process file
+      - upload file
+      - analyze crew rotation
+      - check crew gaps
+      - process rotation
+      - upload excel
+      - analyze my file
+      - check rotations
+      - process crew data
+      - upload rotation file
+      - analyze crew
+      - show me crew gaps
+      - check crew status
+      - process my file
+      - upload crew file
+      - analyze rotation
+      - check personnel
+      - show gaps
+      - process rotation file
+      - upload rotation
+      - check crew
+      - analyze personnel
+      - process crew rotation
+      - upload crew rotation
+      - check rotation status
+      - run analysis
+      - crew analysis
+      - rotation analysis
+      - upload spreadsheet
+      - process spreadsheet
+      - check my crew
+      - analyze my crew
+      - crew gaps
+      - rotation gaps
+      - personnel gaps
+      - check my rotation
+      - analyze leavers and joiners
+      - process leavers
+      - check joiners
+      - maritime rotation
+      - crew scheduling
+      - analyze crew schedule
+
+  actions:
+    - kind: Question
+      id: question_file
+      variable: init:Topic.FileUpload
+      prompt: Upload your crew rotation Excel file (LEAVERS and JOINERS sheets required)
+      entity:
+        kind: FilePrebuiltEntity
+        includeFileMetadata: true
+
+    - kind: SendActivity
+      id: send_processing
+      activity: Processing your file... This will take approximately 30 seconds.
+
+    - kind: InvokeFlowAction
+      id: call_flow
+      input:
+        binding:
+          file: =Topic.FileUpload
+
+      output:
+        binding:
+          downloadurl: Topic.DownloadURL
+          summarytext: Topic.SummaryText
+
+      flowId: 7e10fbcc-8ac6-f011-bbd2-7c1e5266c544
+
+    - kind: SendActivity
+      id: results
+      activity: |
+        ✅ **Report Generated Successfully**
+
+        &nbsp;
+
+        ---
+
+        &nbsp;
+
+        **📊 Summary**
+        {Topic.SummaryText}
+
+        &nbsp;
+
+        **📥 Download Your Report**
+
+        [Click here to download]({Topic.DownloadURL})
+
+        &nbsp;
+
+        Your report has been saved to your OneDrive /MAPS Reports folder
+
+inputType: {}
+outputType: {}

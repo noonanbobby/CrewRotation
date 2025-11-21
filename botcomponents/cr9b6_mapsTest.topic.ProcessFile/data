@@ -1,0 +1,56 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - process file
+      - analyze crew
+      - upload
+
+  actions:
+    - kind: Question
+      id: question_file
+      variable: init:Topic.UploadedFile
+      prompt: Upload your crew rotation Excel file
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: file
+              displayName: File
+
+      attachmentOptions:
+        allowedFileExtensions:
+          - value: .xlsx
+
+        maxAttachmentSize: 10485760
+
+    - kind: SendActivity
+      id: send_processing
+      activity: ⚙️ Processing... 15-30 seconds.
+
+    - kind: InvokeFlowAction
+      id: invoke_flow
+      input:
+        binding:
+          FileContent: =Text(Topic.UploadedFile.content)
+
+      output:
+        binding:
+          FlowResults: =Topic.FlowResults
+          FlowSuccess: =Topic.FlowSuccess
+
+      connectionReference: <YOUR_CONNECTION>
+      operationId: <YOUR_OPERATION>
+
+    - kind: SendActivity
+      id: send_results
+      activity: |
+        ✅ Done!
+
+        ${Topic.FlowResults}
+
+inputType: {}
+outputType: {}

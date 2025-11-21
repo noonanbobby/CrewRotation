@@ -1,0 +1,24 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Greeting
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Good afternoon
+      - Good morning
+      - Hello
+      - Hey
+      - Hi
+      - What's up
+      - Greetings
+      - Howdy
+
+  actions:
+    - kind: SendActivity
+      id: greeting_message
+      activity: Hello! I'm MAPS - your Maritime Assignment & Personnel Scheduler. Upload your crew rotation Excel file and I'll analyze gaps, match leavers with joiners, and identify critical staffing needs across your fleet.
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs

@@ -1,0 +1,253 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_7bbee"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_d379f"
+        },
+        "runtimeSource": "invoker"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "description": "Please select file or image",
+                  "title": "FileInput",
+                  "type": "object",
+                  "properties": {
+                    "contentBytes": {
+                      "type": "string",
+                      "format": "byte"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "x-ms-content-hint": "FILE",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "file"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "b8f61c18-7224-4f8a-9c5f-72fbce5df764"
+          }
+        }
+      },
+      "actions": {
+        "Respond_to_the_agent": {
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "downloadurl": {
+                  "title": "DownloadURL",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "summarytext": {
+                  "title": "SummaryText",
+                  "description": "",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {}
+          },
+          "runAfter": {
+            "Format_Stats": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "81c94f73-dd52-465c-ad3b-a4686da63cc3"
+          }
+        },
+        "MAPS_Processor": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "recordId": "0054c691-aa62-48c7-a571-89b91150fe47",
+              "item/requestv2/CrewRotationFile/base64Encoded": "@triggerBody()?['file']?['contentBytes']"
+            },
+            "host": {
+              "apiId": "providers/Microsoft.ProcessSimple/operationGroups/aibuilder",
+              "operationId": "aibuilderpredict_customprompt",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {}
+        },
+        "Clean_JSON": {
+          "type": "Compose",
+          "inputs": "@replace(replace(outputs('MAPS_Processor')?['text'], '```json', ''), '```', '')",
+          "runAfter": {
+            "Create_share_link": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Parse_JSON": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@outputs('Clean_JSON')",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "total_leavers": {
+                      "type": "integer"
+                    },
+                    "total_joiners": {
+                      "type": "integer"
+                    },
+                    "matched": {
+                      "type": "integer"
+                    },
+                    "gaps": {
+                      "type": "integer"
+                    },
+                    "orphans": {
+                      "type": "integer"
+                    },
+                    "match_rate": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "matches": {
+                  "type": "array"
+                },
+                "gaps": {
+                  "type": "array"
+                },
+                "orphans": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Clean_JSON": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Format_Stats": {
+          "type": "Compose",
+          "inputs": "@concat('📊 Total Leavers: ', body('Parse_JSON')?['stats']?['total_leavers'], char(10), '📊 Total Joiners: ', body('Parse_JSON')?['stats']?['total_joiners'], char(10), '✅ Matched: ', body('Parse_JSON')?['stats']?['matched'], char(10), '🔴 Gaps: ', body('Parse_JSON')?['stats']?['gaps'], char(10), '🟢 Orphans: ', body('Parse_JSON')?['stats']?['orphans'], char(10), '🎯 Match Rate: ', body('Parse_JSON')?['stats']?['match_rate'], '%')",
+          "runAfter": {
+            "Parse_JSON": [
+              "Succeeded"
+            ]
+          }
+        },
+        "ExtractExcel": {
+          "type": "Compose",
+          "inputs": "@outputs('MAPS_Processor')?['body/responsev2/predictionOutput']",
+          "runAfter": {
+            "MAPS_Processor": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Create_file": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "folderPath": "/MAPS Report",
+              "name": "@concat('MAPS_Report_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.xlsx')",
+              "body": "@outputs('ExtractExcel')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+              "operationId": "CreateFile",
+              "connectionName": "shared_onedriveforbusiness"
+            }
+          },
+          "runAfter": {
+            "ExtractExcel": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "contentTransfer": {
+              "transferMode": "Chunked"
+            }
+          }
+        },
+        "Create_share_link": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "id": "@outputs('Create_file')?['body/Id']",
+              "type": "View",
+              "scope": "Organization"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+              "operationId": "CreateShareLinkV2",
+              "connectionName": "shared_onedriveforbusiness"
+            }
+          },
+          "runAfter": {
+            "Create_file": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "description": "Processes crew rotation Excel files"
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

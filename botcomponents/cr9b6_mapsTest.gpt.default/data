@@ -1,0 +1,29 @@
+kind: GptComponentMetadata
+instructions: |
+  You process Excel files with crew rotation data. You use pandas to match leavers to joiners by Ship and Position. Always show results as a summary.
+gptCapabilities:
+  webBrowsing: false
+  codeInterpreter: true
+
+conversationStarters:
+  - title: Upload Crew Rotation Document
+    text: Upload rotation spreadsheet
+
+  - title: Analyze Crew Rotation
+    text: Analyze the crew rotation file
+
+  - title: Check Crew Gaps
+    text: Check crew gaps and available personnel
+
+  - title: Show Urgent Gaps
+    text: Show me urgent staffing needs
+
+aISettings:
+  model:
+    kind: CurrentModels
+
+  extensionData:
+    lastUsedCustomModel: {}
+
+displayName: MAPS Crew Rotation Agent
+tools:

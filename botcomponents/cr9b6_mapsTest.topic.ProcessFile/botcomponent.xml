@@ -1,0 +1,10 @@
+<botcomponent schemaname="cr9b6_mapsTest.topic.ProcessFile">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Process File</name>
+  <parentbotid>
+    <schemaname>cr9b6_mapsTest</schemaname>
+  </parentbotid>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</botcomponent>

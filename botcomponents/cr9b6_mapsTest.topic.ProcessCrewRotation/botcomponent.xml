@@ -1,0 +1,10 @@
+<botcomponent schemaname="cr9b6_mapsTest.topic.ProcessCrewRotation">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Process Crew Rotation</name>
+  <parentbotid>
+    <schemaname>cr9b6_mapsTest</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

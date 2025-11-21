@@ -1,0 +1,5 @@
+<botcomponent_msdyn_aimodelset>
+  <botcomponent_msdyn_aimodel botcomponentid.schemaname="cr9b6_mapsTest.action.CrewRotationPrompt" msdyn_aimodelid.msdyn_aimodelid="0054c691-aa62-48c7-a571-89b91150fe47">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_msdyn_aimodel>
+</botcomponent_msdyn_aimodelset>

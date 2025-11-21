@@ -1,0 +1,5 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="cr9b6_mapsTest.topic.ProcessCrewRotation" workflowid.workflowid="7e10fbcc-8ac6-f011-bbd2-7c1e5266c544">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>

@@ -1,0 +1,53 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    triggerQueries:
+      - test
+      - process
+      - upload file
+
+  actions:
+    - kind: Question
+      id: question_file
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: init:Topic.FileUpload
+      prompt: Upload your crew rotation Excel file (must have LEAVERS and JOINERS sheets)
+      entity:
+        kind: EmbeddedEntity
+        definition:
+          kind: ClosedListEntity
+          items:
+            - id: file_upload
+              displayName: File
+
+      attachmentOptions:
+        allowedFileExtensions:
+          - Value: .xlsx
+
+          - Value: .xls
+
+        maxAttachmentSize: 10485760
+
+    - kind: BeginDialog
+      id: call_prompt
+
+    - kind: SendActivity
+      id: processing_message
+      activity: |
+        Processing your Excel file with ${Topic.FileUpload.name}...
+
+        File uploaded successfully. Unfortunately, I cannot directly execute Python code via YAML.
+
+        To use Code Interpreter, you MUST build this in the GUI:
+        1. Create a "Create generative answers" node
+        2. Add your file as input
+        3. Enable Code Interpreter toggle in that node
+
+        YAML does not support Code Interpreter configuration.
+
+inputType: {}
+outputType: {}

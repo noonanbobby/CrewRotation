@@ -1,0 +1,58 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: file_upload_handler
+  priority: 100
+  actions:
+    - kind: ConditionGroup
+      id: check_attachment
+      conditions:
+        - id: has_attachment
+          condition: =CountRows(System.Activity.Attachments) > 0
+          actions:
+            - kind: SetVariable
+              id: set_filename
+              variable: Topic.FileName
+              value: =First(System.Activity.Attachments).Name
+
+            - kind: ConditionGroup
+              id: check_excel
+              conditions:
+                - id: is_excel
+                  condition: =Or(EndsWith(Lower(Topic.FileName), ".xlsx"), EndsWith(Lower(Topic.FileName), ".xls"))
+                  actions:
+                    - kind: SendActivity
+                      id: processing_msg
+                      activity: Excel file detected. Processing crew rotation data...
+
+                    - kind: Foreach
+                      id: process_files
+                      items: =System.Activity.Attachments
+                      value: Topic.CurrentFile
+                      variable: Topic.CurrentFile
+                      actions:
+                        - kind: BeginDialog
+                          id: call_code_interpreter
+                          input:
+                            binding:
+                              FileInput: =Topic.CurrentFile
+
+                          dialog: cr9b6_mapsTest.action.CrewRotationPrompt
+
+                        - kind: SendActivity
+                          id: show_results
+                          activity: Processing complete! Results displayed above.
+
+                        - kind: EndDialog
+                          id: end_success
+
+              elseActions:
+                - kind: SendActivity
+                  id: wrong_file_type
+                  activity: Invalid file type. Please upload an Excel file (.xlsx or .xls).
+
+                - kind: EndDialog
+                  id: end_wrong_type
+
+inputType: {}
+outputType: {}
